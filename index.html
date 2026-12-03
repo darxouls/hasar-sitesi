@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eleman Hasar Sınıfı</title>
+<meta name="description" content="Betonarme taşıyıcı eleman hasarını Ek-1 Tablo 2.1'e göre O–A–B–C–D sınıflandıran araştırma prototipi.">
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --ink:#1d2330; --muted:#5d6676; --line:#dcdad2;
+  --accent:#1f4e79; --accent-ink:#ffffff;
+  --o:#2e7d4f; --a:#7a9a1f; --b:#c98a00; --c:#d2591b; --d:#b3261e;
+  --warn-bg:#fff4d6; --warn-line:#e6c25a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171d; --panel:#1c2029; --ink:#e8eaee; --muted:#9aa3b2; --line:#2e3441;
+    --accent:#6ea8dd; --accent-ink:#0f1722;
+    --o:#55b57d; --a:#a3c24a; --b:#e0a62a; --c:#ee8049; --d:#ee6a62;
+    --warn-bg:#3a3118; --warn-line:#7d6a2a;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.05rem;margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 16px}
+.notice{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:10px 14px;font-size:.92rem;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.drop{border:2px dashed var(--line);border-radius:10px;min-height:200px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);cursor:pointer;overflow:hidden;position:relative;padding:8px}
+.drop img{max-width:100%;max-height:420px;display:block;border-radius:6px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop.selecting{cursor:crosshair;border-color:var(--accent)}
+.drop.selecting input{pointer-events:none}
+.drop.selecting img{touch-action:none;user-select:none;-webkit-user-drag:none}
+.selbox{position:absolute;border:2px solid var(--accent);background:rgba(31,78,121,.18);pointer-events:none;border-radius:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{font-size:.9rem;color:var(--muted);display:block;margin:0 0 4px}
+select,input[type=number],input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.link{border:none;background:none;color:var(--muted);padding:2px 6px;text-decoration:underline}
+.finding{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px;background:var(--bg)}
+.finding .top{display:flex;gap:8px;align-items:flex-end}
+.finding .top > div{flex:1}
+.origin{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.origin label{display:inline-flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-size:.88rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.hint{font-size:.82rem;color:var(--muted);margin-top:4px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;font-size:.92rem}
+.check input{margin-top:4px}
+.result{position:sticky;top:12px}
+.bars{margin:10px 0 0}
+.bar{display:grid;grid-template-columns:22px 1fr 44px;gap:8px;align-items:center;font-size:.85rem;margin:3px 0}
+.bar .t{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--muted)}
+.bar.O .t i{background:var(--o)}.bar.A .t i{background:var(--a)}.bar.B .t i{background:var(--b)}.bar.C .t i{background:var(--c)}.bar.D .t i{background:var(--d)}
+.bar b{font-weight:650}
+.bar span:last-child{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.todo{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);border-left:4px solid var(--accent);font-size:.95rem}
+.todo span{display:block;font-size:.75rem;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.final{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);border-left:4px solid var(--ink);font-size:.95rem}
+.sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.cap{font-size:.72rem;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.sec .bars{margin:0}
+.bar.top b,.bar.top span:last-child{color:var(--ink);font-weight:700}
+.notes{margin:0;padding:0;list-style:none;font-size:.88rem}
+.notes li{margin:0 0 6px;padding-left:14px;position:relative}
+.notes li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--line)}
+.modelinfo{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+.badge{display:flex;align-items:center;gap:14px;margin:0 0 10px}
+.letter{width:76px;height:76px;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:700;flex:none;background:var(--muted)}
+.letter.small{font-size:1.3rem;width:auto;min-width:76px;padding:0 10px}
+.letter.O{background:var(--o)}.letter.A{background:var(--a)}.letter.B{background:var(--b)}.letter.C{background:var(--c)}.letter.D{background:var(--d)}
+.title{font-weight:650;font-size:1.05rem}
+.ul{margin:8px 0 0;padding-left:20px}
+.ul li{margin:3px 0}
+.why{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+details{margin-top:16px}
+details.rules{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+details.rules table{margin-top:10px}
+details.rules td:first-child{width:44px}
+.pill{display:inline-flex;width:26px;height:26px;border-radius:7px;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.85rem}
+.pill.O{background:var(--o)}.pill.A{background:var(--a)}.pill.B{background:var(--b)}.pill.C{background:var(--c)}.pill.D{background:var(--d)}
+summary{cursor:pointer;font-weight:600}
+.foot{color:var(--muted);font-size:.82rem;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Eleman Hasar Sınıfı</h1>
+  <p class="sub">Betonarme kolon, perde ve kiriş hasarını Ek-1 Tablo 2.1'e göre O–A–B–C–D olarak sınıflandırır.</p>
+  <div class="notice"><strong>Araştırma prototipi.</strong> Resmî hasar tespiti değildir. Fotoğraf yüklerseniz bir yapay zekâ modeli sınıfı <em>tahmin eder</em>; kesin sınıf, sizin seçtiğiniz bulgulardan yönetmeliğe göre hesaplanır. Fotoğraf cihazınızdan çıkmaz, hiçbir yere yüklenmez; model bu cihazda çalışır.</div>
+
+  <div class="grid">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <h2>1. Fotoğraf (isteğe bağlı)</h2>
+        <p class="hint" style="margin:0 0 8px"><strong>Çekim önerisi:</strong> Fotoğrafta yalnızca değerlendirdiğiniz <strong>tek eleman</strong> olsun ve hasarlı bölge kareyi doldursun. Elemanın karşısından, yaklaşık 50–100 cm mesafeden, gün ışığında çekin. Birden fazla eleman görünüyorsa fotoğrafı hasarlı elemana göre kırpın.</p>
+        <div class="drop" id="drop">
+          <span id="dropText">Fotoğraf seçmek için dokunun veya buraya sürükleyin</span>
+          <input type="file" id="photo" accept="image/*">
+        </div>
+        <div class="row" id="selRow" hidden style="margin-top:10px">
+          <button id="selBtn">Elemanı seç (kutu çiz)</button>
+          <button class="link" id="selClear" hidden>Seçimi kaldır</button>
+        </div>
+        <p class="hint" id="selHint" hidden style="margin:6px 0 0">Fotoğrafın üzerinde, değerlendirdiğiniz elemanı içine alan bir kutu çizin (fareyle sürükleyin ya da parmağınızla çizin). Model yalnızca bu bölgeye bakar.</p>
+        <div class="notice" id="photoWarn" hidden style="margin-top:10px"></div>
+        <div class="row" style="margin-top:10px">
+          <div style="flex:1;min-width:160px">
+            <label for="etype">Eleman türü</label>
+            <select id="etype">
+              <option value="">Belirtilmedi</option>
+              <option value="column">Kolon</option>
+              <option value="structural_wall">Perde</option>
+              <option value="beam">Kiriş</option>
+              <option value="stair">Merdiven</option>
+            </select>
+          </div>
+          <button class="link" id="clearPhoto" hidden>Fotoğrafı kaldır</button>
+        </div>
+        <p class="hint">Eleman türü sınıfı değiştirmez, yalnızca raporda görünür. Taşıyıcı olmayan dolgu duvarı için bu araç geçerli değildir.</p>
+      </div>
+
+      <div class="card">
+        <h2>2. Gördüğünüz bulgular</h2>
+        <div id="findings"></div>
+        <div class="row">
+          <button class="primary" id="add">+ Bulgu ekle</button>
+        </div>
+        <label class="check"><input type="checkbox" id="full">
+          <span><strong>Elemanı her yönden inceledim</strong>
+          <span class="hint" style="display:block;margin-top:2px">Tüm yüzlerine ve uç bölgelerine (kolonun alt ve üst ucu, kirişin iki ucu) baktıysanız işaretleyin. İşaretlemezseniz, görmediğiniz bir yerde hasar olabileceği için program "hasarsız (O)" sonucu vermez.</span></span></label>
+      </div>
+    </div>
+
+    <div>
+      <div class="result">
+        <div class="card" id="modelCard" hidden aria-live="polite" style="margin-bottom:16px"></div>
+        <div class="card" id="result" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <details class="rules" open>
+    <summary>Tablo 2.1 özeti (yönetmelik kuralları)</summary>
+    <table>
+      <tr><th>Sınıf</th><th>Koşul (tek bulgu yeterli, en yüksek sınıf geçerli)</th></tr>
+      <tr><td><span class="pill O">O</span></td><td>Depremden kaynaklanan hasar yok. Korozyon ve rötre çatlağı sayılmaz.</td></tr>
+      <tr><td><span class="pill A">A</span></td><td>Çatlak genişliği ≤ 0,5 mm</td></tr>
+      <tr><td><span class="pill B">B</span></td><td>0,5 mm &lt; çatlak ≤ 3,0 mm veya kabuk betonu dökülmesi/ezilmesi</td></tr>
+      <tr><td><span class="pill C">C</span></td><td>Çatlak &gt; 3,0 mm veya hafif donatı burkulması (δ &lt; s/20 ve δ &lt; 15 mm)</td></tr>
+      <tr><td><span class="pill D">D</span></td><td>Donatı kopması, çekirdek betonu ezilmesi, kalıcı kısalma veya kayma şekil değiştirmesi, burkulmada δ ≥ s/20 veya δ ≥ 15 mm</td></tr>
+    </table>
+    <p class="hint">Kaynak: Deprem Afeti Sonrası Bina Hasar Derecelendirme Yöntemi, Ek-1, madde 2.1, Tablo 2.1 ve 2.1.1–2.1.5. Burkulma eşitlik durumunda ihtiyatlı olarak D okunur. D sınıfı için tabloda sayılan bulgulardan her biri tek başına yeterli kabul edilmiştir.</p>
+  </details>
+
+  <p class="foot">CE 491 bitirme projesi · Gebze Teknik Üniversitesi · Prototip sürümü</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.js"></script>
+<script>if (window.ort) ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";</script>
+<script src="engine.js"></script>
+<script src="model.js"></script>
+<script>
+(function () {
+  var E = window.HasarEngine;
+  var findings = [];   // {id, kind, origin, crack_width_mm, buckling_mm, stirrup_spacing_mm}
+  var nextId = 1;
+
+  var elFindings = document.getElementById("findings");
+  var elResult = document.getElementById("result");
+  var elFull = document.getElementById("full");
+  var elType = document.getElementById("etype");
+
+  var TYPE_TR = { column: "Kolon", structural_wall: "Perde", beam: "Kiriş", stair: "Merdiven" };
+  var CLASS_TR = {
+    O: "Depremden kaynaklanan hasar yok",
+    A: "Hafif hasar (ince çatlak)",
+    B: "Orta hasar (çatlak veya kabuk betonu dökülmesi)",
+    C: "Ağır hasar (geniş çatlak veya hafif donatı burkulması)",
+    D: "Çok ağır hasar (kopma, çekirdek ezilmesi veya belirgin burkulma)"
+  };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function parse(v) { if (v === "" || v == null) return null; var n = parseFloat(String(v).replace(",", ".")); return isNaN(n) || n < 0 ? null : n; }
+
+  function addFinding(kind) {
+    findings.push({ id: nextId++, kind: kind || "crack", origin: "earthquake",
+                    crack_width_mm: null, buckling_mm: null, stirrup_spacing_mm: null });
+    render();
+  }
+
+  function renderFindings() {
+    if (!findings.length) {
+      elFindings.innerHTML = '<p class="hint" style="margin:0 0 10px">Henüz bulgu eklenmedi. Fotoğrafta gördüğünüz her hasar için bir bulgu ekleyin.</p>';
+      return;
+    }
+    elFindings.innerHTML = findings.map(function (f) {
+      var opts = Object.keys(E.KINDS).map(function (k) {
+        return '<option value="' + k + '"' + (k === f.kind ? " selected" : "") + ">" + E.KINDS[k].tr + "</option>";
+      }).join("");
+      var extra = "";
+      if (f.kind === "crack") {
+        extra = '<div class="fields" style="grid-template-columns:1fr"><div><label>Çatlak genişliği (mm), isteğe bağlı</label>' +
+          '<input type="text" inputmode="decimal" data-f="crack_width_mm" placeholder="örn. 1,5" value="' + (f.crack_width_mm == null ? "" : f.crack_width_mm) + '">' +
+          '<div class="hint">Çatlak ölçerle en geniş noktada ölçün. Fotoğraftan tahmin etmeyin.</div></div></div>';
+      } else if (f.kind === "rebar_buckling") {
+        extra = '<div class="fields">' +
+          '<div><label>Burkulma δ (mm)</label><input type="text" inputmode="decimal" data-f="buckling_mm" value="' + (f.buckling_mm == null ? "" : f.buckling_mm) + '"></div>' +
+          '<div><label>Etriye aralığı s (mm)</label><input type="text" inputmode="decimal" data-f="stirrup_spacing_mm" value="' + (f.stirrup_spacing_mm == null ? "" : f.stirrup_spacing_mm) + '"></div>' +
+          '<div class="hint" style="grid-column:1/-1">δ: iki etriye arasında boyuna donatının dışa sapması, s: etriye aralığı (Şekil 2.3, 2.4).</div></div>';
+      }
+      var org = [["earthquake", "Deprem"], ["pre_existing", "Depremden önce vardı"], ["uncertain", "Emin değilim"]].map(function (o) {
+        return '<label><input type="radio" name="o' + f.id + '" data-f="origin" value="' + o[0] + '"' + (f.origin === o[0] ? " checked" : "") + "> " + o[1] + "</label>";
+      }).join("");
+      return '<div class="finding" data-id="' + f.id + '"><div class="top"><div><label>Bulgu türü</label><select data-f="kind">' + opts +
+        '</select></div><button class="link" data-del="1">Sil</button></div>' + extra +
+        '<div class="origin" role="radiogroup" aria-label="Köken">' + org + "</div></div>";
+    }).join("");
+  }
+
+  function renderResult() {
+    var r = E.assessElement({
+      findings: findings.map(function (f) {
+        return { kind: f.kind, origin: f.origin, crack_width_mm: f.crack_width_mm,
+                 buckling_mm: f.buckling_mm, stirrup_spacing_mm: f.stirrup_spacing_mm };
+      }),
+      fully_observed: elFull.checked
+    });
+    var N = E.NAMES, html = "", type = elType.value ? " · " + TYPE_TR[elType.value] : "";
+    var why = r.reasons.length ? '<div class="why"><strong>Dayanak</strong><ul class="ul">' +
+      r.reasons.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
+
+    if (r.status === "classified") {
+      var L = N[r.damage_class];
+      html = '<div class="badge"><div class="letter ' + L + '">' + L + '</div><div><div class="title">' + L + " Tipi Hasarlı Eleman" + esc(type) + "</div><div>" + CLASS_TR[L] + "</div></div></div>" + why;
+    } else if (r.status === "needs_measurement") {
+      html = '<div class="badge"><div class="letter small">Sınıf verilemedi</div><div><div class="title">Ölçü eksik</div><div>Eleman en az <strong>' + N[r.lower] + "</strong> sınıfında.</div></div></div>" +
+        '<p style="margin:0">Sonucu verebilmek için şunlar gerekli:</p><ul class="ul">' + r.missing.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+        '<p class="hint">Eksik bilgi "hasar yok" sayılmaz. Ölçüyü girin ya da bir mühendise danışın.</p>' + why;
+    } else if (r.status === "needs_review") {
+      html = '<div class="badge"><div class="letter small">İnceleme gerekli</div><div><div class="title">Köken belirsiz</div><div>Sınıf <strong>' + N[r.lower] + "</strong> ile <strong>" + N[r.upper] + "</strong> arasında.</div></div></div>" +
+        '<p style="margin:0">"Emin değilim" dediğiniz bulgular sınıfı yükseltebiliyor, bu yüzden sınıf kesinleşmedi. Bulgunun depremden mi, rötre, korozyon, kırma ya da eski hasardan mı olduğunu bir mühendis belirlemeli.</p>' + why;
+    } else {
+      html = '<div class="badge"><div class="letter small">Sınıf verilemedi</div><div><div class="title">Eleman tam gözlenmedi</div><div>Eleman en az <strong>' + N[r.lower] + "</strong> sınıfında.</div></div></div>" +
+        '<p style="margin:0">Görünmeyen yüzlerde hasar olabilir, bu yüzden "hasarsız" ya da kesin bir sınıf verilmiyor. Elemanın tüm yüzlerini ve uç bölgelerini inceleyip "Elemanı her yönden inceledim" kutusunu işaretleyin. D sınıfı zaten görüldüyse bu şart aranmaz.</p>' + why;
+    }
+    html += '<div class="row" style="margin-top:14px"><button id="copy">Sonucu kopyala</button></div>';
+    elResult.innerHTML = html;
+    lastRule = findings.length ? r : null;
+    renderModel();
+    var copy = document.getElementById("copy");
+    copy.onclick = function () {
+      var t = "Eleman" + (elType.value ? " (" + TYPE_TR[elType.value] + ")" : "") + ": ";
+      t += r.status === "classified" ? N[r.damage_class] + " Tipi"
+        : r.status === "needs_review" ? "sınıf verilemedi, " + N[r.lower] + "–" + N[r.upper] + " arası, köken belirsiz"
+        : "sınıf verilemedi, en az " + N[r.lower] + " (" + (r.status === "needs_measurement" ? "ölçü eksik" : "eleman tam gözlenmedi") + ")";
+      t += "\n" + r.reasons.concat(r.missing.map(function (m) { return "Eksik: " + m; })).join("\n");
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(
+        function () { copy.textContent = "Kopyalandı"; }, function () { copy.textContent = "Kopyalanamadı"; });
+    };
+  }
+
+  function render() { renderFindings(); renderResult(); }
+
+  // ---- Fotoğraftan model tahmini ----
+  var mCard = document.getElementById("modelCard"), mState = null, mToken = 0, lastRule = null;
+  var MODEL_INFO = "Model: ConvNeXt-Tiny. Bağımsız test setinde doğruluk %71,7 (60 fotoğraf); güven %70 ve üstünde olduğunda %83. Yardımcı tahmindir; kesin sınıf, bulgulara dayalı yönetmelik sonucudur.";
+  function pct(x) { return "%" + Math.round(x * 100); }
+  function runModel(img, quality) {
+    var my = ++mToken;
+    mState = { loading: true, quality: quality }; renderModel();
+    if (!window.HasarModel) { mState = { error: true }; renderModel(); return; }
+    HasarModel.predict(img).then(function (res) {
+      if (my !== mToken) return;
+      mState = { res: res, quality: quality }; renderModel();
+    }, function (e) {
+      if (my !== mToken) return;
+      console.error(e); mState = { error: true }; renderModel();
+    });
+  }
+  function renderModel() {
+    if (!mState) { mCard.hidden = true; mCard.innerHTML = ""; return; }
+    mCard.hidden = false;
+    var h = "<h2>Fotoğraftan model tahmini</h2>";
+    if (mState.loading) { mCard.innerHTML = h + '<p style="margin:0">Fotoğraf inceleniyor… İlk seferde model dosyası (yaklaşık 34 MB) indirilir.</p>'; return; }
+    if (mState.error) { mCard.innerHTML = h + '<p style="margin:0">Model yüklenemedi (model dosyası bulunamadı ya da tarayıcı desteklemiyor). Bulgulara dayalı değerlendirme çalışmaya devam eder.</p>'; return; }
+    var p = mState.res, q = mState.quality || {}, low = q.low || q.narrow;
+    if (q.crop) h = "<h2>Fotoğraftan model tahmini · seçilen bölge</h2>";
+    var light = p.top === "O" || p.top === "A";
+    var unreliable = low && light, sure = p.sure && !unreliable;
+    var CL = HasarModel.CFG.classes, gap = Math.abs(CL.indexOf(p.top) - CL.indexOf(p.second));
+    var pair = [p.top, p.second].sort().join("");
+    var cd = pair === "CD" || p.top === "C" || (p.top === "D" && !sure);
+    var why = [];   // "Neden?" altında açılan ayrıntılar
+
+    // 1) Başlık: tek cümle
+    if (sure) {
+      h += '<div class="badge"><div class="letter ' + p.top + '">' + p.top + '</div><div><div class="title">' + p.top + " Tipi olabilir</div><div>" + CLASS_TR[p.top] + '</div><div class="hint">Model güveni ' + pct(p.conf) + "</div></div></div>";
+    } else {
+      h += '<div class="badge"><div class="letter small">Emin değil</div><div><div class="title">En olası: ' + p.top + " (" + pct(p.conf) + ")</div><div>Sonraki: " + p.second + " (" + pct(p.conf2) + ")</div></div></div>";
+    }
+
+    // 2) Kesin sonuç varsa (bulgulardan)
+    if (lastRule && lastRule.status === "classified") {
+      var R = E.NAMES[lastRule.damage_class];
+      h += '<div class="final"><strong>Kesin sonuç: ' + R + " Tipi</strong> (girdiğiniz bulgulara göre)" + (R !== p.top ? ". Model " + p.top + " tahmin etmişti; geçerli olan bulgulara dayalı sonuçtur." : ", model tahmini ile uyumlu.") + "</div>";
+    } else {
+      // 3) Tek bir "ne yapmalı" önerisi (öncelik sırasıyla)
+      var act;
+      if (unreliable) act = "Fotoğraf çok düşük çözünürlüklü. Elemana yaklaşıp daha net bir fotoğraf çekin.";
+      else if (q.crop && low) act = "Seçtiğiniz bölge çok küçük ya da ince. Hasarlı kısmı daha büyük, kareye yakın bir kutuyla seçin.";
+      else if (cd) act = "Donatı kopması, çekirdek betonu ezilmesi, belirgin burkulma ya da kalıcı şekil değiştirme görüyorsanız bulgu olarak ekleyin.";
+      else if (pair === "AB" || pair === "BC" || (!sure && (p.top === "A" || p.top === "B"))) act = "Çatlak genişliğini çatlak ölçerle ölçüp bulgu olarak girin.";
+      else if (sure && p.top === "O") act = "Elemanın tüm yüzlerine bakın; kıl çatlakları fotoğrafta görünmeyebilir.";
+      else if (!sure) act = "Gördüğünüz hasarları aşağıda bulgu olarak ekleyin.";
+      else act = "Sonucu kesinleştirmek için gördüğünüz hasarları aşağıda bulgu olarak ekleyin.";
+      h += '<div class="todo"><span>Sonraki adım</span>' + act + "</div>";
+      if (!q.crop && (!sure || p.top === "O")) h += '<p class="hint" style="margin:6px 0 0">Fotoğrafta birden fazla eleman mı var? "Elemanı seç" ile değerlendirdiğiniz elemanı işaretleyin.</p>';
+    }
+
+    // 4) Ayrıntılar (kapalı)
+    if (!sure && !unreliable) why.push("Model güveni %70'in altında olduğunda kesin sınıf göstermiyoruz.");
+    if (!sure && gap >= 2) why.push("Model birbirinden uzak iki sınıf (" + p.top + ", " + p.second + ") arasında kalmış; fotoğraf model için alışılmadık olabilir.");
+    if (unreliable) why.push("Düşük çözünürlükte küçük hasarlar kaybolduğu için \"hasarsız / hafif\" tahmini güvenilir değildir.");
+    else if (low) why.push("Fotoğraf kalitesi düşük; sonucu ihtiyatla değerlendirin.");
+    if (cd) why.push("C ile D'yi ayıran bulgular (burkulma miktarı δ ≥ s/20, donatı kopması, çekirdek ezilmesi) fotoğraftan güvenilir biçimde ayırt edilemez.");
+    if (pair === "AB" || pair === "BC") why.push("A, B ve C'yi çatlak genişliği ayırır (0,5 mm ve 3 mm); fotoğraftan ölçülemez.");
+    if (sure && p.top === "O") why.push("Model, fotoğrafta başka elemanlar baskınsa ya da çatlak çok inceyse hasarı kaçırabilir.");
+    h += '<div class="sec"><div class="cap">Sınıf olasılıkları</div><div class="bars">' + CL.map(function (c, i) {
+      return '<div class="bar ' + c + (c === p.top ? " top" : "") + '"><b>' + c + '</b><span class="t"><i style="width:' + (p.probs[i] * 100).toFixed(1) + '%"></i></span><span>' + pct(p.probs[i]) + "</span></div>";
+    }).join("") + "</div></div>";
+    if (why.length) h += '<div class="sec"><div class="cap">' + (sure ? "Dikkat" : "Neden emin değil?") + '</div><ul class="notes">' + why.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div>";
+    h += '<p class="modelinfo">' + MODEL_INFO + "</p>";
+    mCard.innerHTML = h;
+  }
+
+  document.getElementById("add").onclick = function () { addFinding("crack"); };
+  elFull.onchange = renderResult;
+  elType.onchange = renderResult;
+
+  elFindings.addEventListener("change", function (e) {
+    var card = e.target.closest(".finding"); if (!card) return;
+    var f = findings.filter(function (x) { return x.id === +card.dataset.id; })[0];
+    var key = e.target.dataset.f; if (!f || !key) return;
+    if (key === "kind") { f.kind = e.target.value; render(); return; }
+    if (key === "origin") { f.origin = e.target.value; renderResult(); return; }
+  });
+  elFindings.addEventListener("input", function (e) {
+    var card = e.target.closest(".finding"); if (!card) return;
+    var f = findings.filter(function (x) { return x.id === +card.dataset.id; })[0];
+    var key = e.target.dataset.f;
+    if (f && /_mm$/.test(key || "")) { f[key] = parse(e.target.value); renderResult(); }
+  });
+  elFindings.addEventListener("click", function (e) {
+    if (!e.target.dataset.del) return;
+    var id = +e.target.closest(".finding").dataset.id;
+    findings = findings.filter(function (x) { return x.id !== id; });
+    render();
+  });
+
+  // Fotoğraf yalnızca bu cihazda önizlenir.
+  var photo = document.getElementById("photo"), drop = document.getElementById("drop");
+  var clear = document.getElementById("clearPhoto"), url = null;
+  function show(file) {
+    if (!file || !/^image\//.test(file.type)) return;
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(file);
+    drop.innerHTML = '<img alt="Yüklenen eleman fotoğrafı" src="' + url + '"><input type="file" id="photo" accept="image/*">';
+    document.getElementById("photo").onchange = function (e) { show(e.target.files[0]); };
+    clear.hidden = false;
+    curImg = drop.querySelector("img"); curImg.draggable = false;
+    resetSel(); selRow.hidden = false;
+    kaliteKontrol(curImg);
+  }
+
+  // ---- Eleman seçimi (kutu çizme): model yalnızca seçilen bölgeye bakar ----
+  var selRow = document.getElementById("selRow"), selBtn = document.getElementById("selBtn");
+  var selClear = document.getElementById("selClear"), selHint = document.getElementById("selHint");
+  var curImg = null, fullQuality = null, selecting = false, start = null, box = null, boxEl = null;
+  var MIN_SECIM = 384;   // model girişi 384 px; bundan küçük bölge büyütülerek bakılır
+  function resetSel() {
+    selecting = false; start = null; box = null; drop.classList.remove("selecting");
+    if (boxEl && boxEl.parentNode) boxEl.parentNode.removeChild(boxEl); boxEl = null;
+    selHint.hidden = true; selClear.hidden = true; selBtn.textContent = "Elemanı seç (kutu çiz)";
+  }
+  function imgRect() { var r = curImg.getBoundingClientRect(), d = drop.getBoundingClientRect(); return { r: r, ox: r.left - d.left, oy: r.top - d.top }; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function drawBox(x0, y0, x1, y1) {
+    var g = imgRect();
+    if (!boxEl) { boxEl = document.createElement("div"); boxEl.className = "selbox"; drop.appendChild(boxEl); }
+    boxEl.style.left = (g.ox + Math.min(x0, x1)) + "px"; boxEl.style.top = (g.oy + Math.min(y0, y1)) + "px";
+    boxEl.style.width = Math.abs(x1 - x0) + "px"; boxEl.style.height = Math.abs(y1 - y0) + "px";
+  }
+  function placeBox() {      // seçili kutuyu (doğal piksel) ekrana yeniden yerleştir
+    if (!box || !curImg) return;
+    var g = imgRect(), k = g.r.width / curImg.naturalWidth;
+    drawBox(box.x * k, box.y * k, (box.x + box.w) * k, (box.y + box.h) * k);
+  }
+  function pt(e) { var r = curImg.getBoundingClientRect(); return { x: clamp(e.clientX - r.left, 0, r.width), y: clamp(e.clientY - r.top, 0, r.height) }; }
+  selBtn.onclick = function () {
+    if (!curImg) return;
+    if (selecting) { selecting = false; drop.classList.remove("selecting"); selHint.hidden = true; selBtn.textContent = box ? "Yeniden seç" : "Elemanı seç (kutu çiz)"; return; }
+    selecting = true; drop.classList.add("selecting"); selHint.hidden = false; selBtn.textContent = "Seçimi iptal et";
+  };
+  selClear.onclick = function () { resetSel(); if (curImg && fullQuality) runModel(curImg, fullQuality); };
+  drop.addEventListener("pointerdown", function (e) {
+    if (!selecting || !curImg) return;
+    e.preventDefault(); start = pt(e);
+    try { drop.setPointerCapture(e.pointerId); } catch (x) {}
+    drawBox(start.x, start.y, start.x, start.y);
+  });
+  drop.addEventListener("pointermove", function (e) { if (start) { var c = pt(e); drawBox(start.x, start.y, c.x, c.y); } });
+  drop.addEventListener("pointerup", function (e) {
+    if (!start) return;
+    var c = pt(e), r = curImg.getBoundingClientRect(), k = curImg.naturalWidth / r.width;
+    var x = Math.min(start.x, c.x), y = Math.min(start.y, c.y), w = Math.abs(c.x - start.x), h = Math.abs(c.y - start.y);
+    start = null;
+    if (w < 15 || h < 15) { if (boxEl && boxEl.parentNode) boxEl.parentNode.removeChild(boxEl); boxEl = null; return; }
+    box = { x: Math.round(x * k), y: Math.round(y * k), w: Math.round(w * k), h: Math.round(h * k) };
+    selecting = false; drop.classList.remove("selecting"); selHint.hidden = true;
+    selBtn.textContent = "Yeniden seç"; selClear.hidden = false;
+    var cv = document.createElement("canvas"); cv.width = box.w; cv.height = box.h;
+    cv.getContext("2d").drawImage(curImg, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+    var kisa = Math.min(box.w, box.h);
+    runModel(cv, { crop: true, w: box.w, h: box.h, low: kisa < MIN_SECIM, narrow: Math.max(box.w, box.h) / kisa > MAX_ORAN });
+  });
+  window.addEventListener("resize", placeBox);
+  // Çözünürlük / oran kontrolü: ince hasar (kıl çatlağı, taban ezilmesi) küçük fotoğrafta kaybolur.
+  var MIN_KISA_KENAR = 600, MAX_ORAN = 2.5;
+  var warn = document.getElementById("photoWarn");
+  function kaliteKontrol(img) {
+    warn.hidden = true;
+    img.onload = function () {
+      var w = img.naturalWidth, h = img.naturalHeight, kisa = Math.min(w, h), oran = Math.max(w, h) / kisa, m = [];
+      if (kisa < MIN_KISA_KENAR) m.push("Fotoğraf düşük çözünürlüklü (" + w + "×" + h + " piksel). İnce çatlaklar ve küçük hasarlar seçilemeyebilir; mümkünse orijinal, sıkıştırılmamış fotoğrafı kullanın (en az " + MIN_KISA_KENAR + " piksel).");
+      if (oran > MAX_ORAN) m.push("Fotoğraf çok dar/uzun (oran yaklaşık 1:" + oran.toFixed(1) + "). Hasarlı bölgeyi daha yakından, daha kare bir çerçeveyle çekin.");
+      if (m.length) { warn.innerHTML = "<strong>Fotoğraf kalitesi uyarısı.</strong> " + m.join(" "); warn.hidden = false; }
+      fullQuality = { low: kisa < MIN_KISA_KENAR, narrow: oran > MAX_ORAN };
+      if (!box) runModel(img, fullQuality);
+    };
+  }
+  photo.onchange = function (e) { show(e.target.files[0]); };
+  drop.addEventListener("dragover", function (e) { e.preventDefault(); });
+  drop.addEventListener("drop", function (e) { e.preventDefault(); show(e.dataTransfer.files[0]); });
+  clear.onclick = function () {
+    if (url) URL.revokeObjectURL(url); url = null;
+    warn.hidden = true;
+    mToken++; mState = null; renderModel();
+    resetSel(); curImg = null; fullQuality = null; selRow.hidden = true;
+    drop.innerHTML = '<span>Fotoğraf seçmek için dokunun veya buraya sürükleyin</span><input type="file" id="photo" accept="image/*">';
+    document.getElementById("photo").onchange = function (e) { show(e.target.files[0]); };
+    clear.hidden = true;
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
